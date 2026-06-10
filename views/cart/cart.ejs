@@ -1,0 +1,72 @@
+<% layout("./layouts/bp.ejs") %>
+<body>
+    <h2>Your cart</h2>
+    <div class="cart" style="width: 100vw;">
+      <%for(let item of cart){%>
+       <div class="card" style="width: 100vw !important;">
+        <div class="card-left">
+          <img src="<%= item.image.url %>">
+          <div>
+            <h5><%= item.name %></h5>
+            <p>&#8377;<%= item.price %></p>
+          </div>
+        </div>
+        <div class="card-right">
+          <div>
+            <form method="POST" action="/cart/<%= item.id %>/action">
+              <button name="action" value="decrease">-</button>
+              <%= item.quantity %>
+              <button name="action" value="increase">+</button>
+              <button class="cart-remove-btn" name="action" value="remove">Remove</button>
+           </form>
+          </div>
+         
+        </div>
+       </div>
+       
+       <%}%>
+       <div class="total-order-div mt-3">
+        <b>Total : <%
+          let total=0;
+         total=cart.reduce((res,item)=>{
+          return res+(item.quantity*item.price);
+         },0)
+        %> &#8377;<%= total %></b>
+        <form method="POST" action="/cart/placeOrder">
+         <div>
+          <label for="deliveryMode">Delivery Mode</label>
+          <select id="deliveryMode" name="deliveryMode">
+            <option value="hostel" >Hostel Delivery</option>
+            <option value="cafe" selected>Cafeteria Pickup</option>
+          </select>
+
+         </div>
+
+         <div class="order-type-div">
+          <label for="orderType">Order Type</label>
+          <select id="orderType" name="orderType">
+            <option value="queue" selected>Queue</option>
+           <% if(slots.length){%>}
+            <option value="slot">Book Slot</option>
+            <%}%>
+          </select>
+          
+         </div>
+          <%if(slots.length){%>
+         <div class="slot-select-div" style="display: none;">
+          <label for="slot">Choose slot</label>
+          <select id="slot" name="slot">
+            <%for(let slot of slots){%>
+              <option value="<%= slot %>"><%= slot %></option>
+            <%}%>
+          </select>
+          
+         </div>
+         <%}%>
+          <button id="order-place-btn">Place Order</button>
+        </form>
+        
+       </div>
+       
+     </div>
+</body>
